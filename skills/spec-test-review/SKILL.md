@@ -15,6 +15,18 @@ Walk the user through building new code with this workflow, ONE step at a time. 
 - Keep a short checklist of the steps and tick them off as you go.
 - If a helper skill named below is installed, use it. If it is not, do that step yourself using the fallback described here.
 
+## Windows, PowerShell and WSL
+
+- At the start, check which system and shell the user is on (Windows PowerShell, WSL/Linux, or Mac). If unsure, ask.
+- Prefer running setup and git commands yourself, so the user doesn't have to type them.
+- When the user must type a command, give it for THEIR shell. Never give bash-only commands (`source`, `printf`, `export`) to a PowerShell user.
+- Common PowerShell versions:
+    - Activate venv: `.venv\Scripts\Activate.ps1` (not `source .venv/bin/activate`)
+    - If that fails with "running scripts is disabled": `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+    - Make .gitignore: `Set-Content .gitignore ".venv/", "__pycache__/", ".env"` (not `printf`)
+    - Set an environment variable: `$env:NAME = "value"` (not `export`)
+    - Delete a folder: `Remove-Item -Recurse -Force <folder>` (not `rm -rf`)
+
 ## Code style (always follow)
 
 - Loops use a count variable or a while loop (for example `count = retries`, `while count > 0:`, `count = count - 1`), not `for ... in range(...)`.
@@ -25,7 +37,11 @@ Walk the user through building new code with this workflow, ONE step at a time. 
 ## Step 0: Setup
 
 1. Ask the user what they want to build, in one or two sentences.
-2. Check whether the folder is a git repo. If not, offer to run `git init -b main`.
+2. Check whether the folder, or any folder above it, is already a git repo (`git rev-parse --show-toplevel`).
+    - If it is: use that repo. Do NOT run `git init` inside it, because a repo inside another repo causes confusion. Put the new code in a subfolder and tell the user which repo they are in.
+    - If it is not: offer to run `git init -b main`.
+    - Check `git status` is clean before starting. If not, ask the user to commit or stash first.
+    - Find the real main branch name (`main` or `master`) and use it everywhere.
 3. Make sure there is a `.gitignore` (include `.env`, `.venv/`, `__pycache__/` for Python).
 4. Make sure there is at least one commit on `main` as the starting point. If not, commit the `.gitignore` as "Starting point".
 5. Create a work branch: `git switch -c <short-name>`.
