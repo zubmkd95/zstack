@@ -1,6 +1,6 @@
 # zstack
 
-My Claude skills for writing code in a careful, checkable way.
+My Claude skills 
 
 ## Skills
 
