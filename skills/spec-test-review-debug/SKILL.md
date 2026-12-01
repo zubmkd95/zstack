@@ -1,6 +1,6 @@
 ---
 name: "spec-test-review-debug"
-description: "Like spec-test-review, but with optional real device output for tests and a final step that turns pasted bug logs or device output into failing tests and fixes. Use when building networking scripts."
+description: "Like spec-test-review, but with optional real output (from devices, APIs, commands or logs) for tests and a final step that turns pasted bug logs into failing tests and fixes. Use when building scripts that talk to devices, APIs or other systems."
 ---
 
 # Spec → Grill → Tests → Code → Commit → Review → Debug
@@ -77,16 +77,18 @@ Then list the agreed changes, update `SPEC.md`, and commit as "Refine spec after
 
 ## Step 2: Tests first (red)
 
-### Optional: real device output
+### Optional: real output
 
-Before writing tests, ask the user: "Do you want to use real output from a device for the tests? You can skip this and I'll write sample output myself."
+Real output means whatever the script reads from the outside world: output from a network device, a JSON response from an API, the result of a command, or lines from a log file.
 
-- If they skip: carry on as below. Write the fake device replies yourself, and add a comment in the test file saying they are made-up samples, not real device output.
+Before writing tests, ask the user: "Do you want to use real output for the tests (from a device, API, command or log)? You can skip this and I'll write sample output myself."
+
+- If they skip: carry on as below. Write the fake replies yourself, and add a comment in the test file saying they are made-up samples, not real output.
 - If yes:
-    1. Tell them exactly which command(s) to run on the device (for example `show snmp-server`) and ask them to paste the output.
-    2. Before saving, remove secrets: passwords, community strings, keys, SNMPv3 auth/priv phrases. Replace them with `<REDACTED>`. Tell the user what you removed.
-    3. Save each output as a file under `tests/samples/`, named by device model and command (for example `tests/samples/5400R_show_snmp-server.txt`).
-    4. The tests read these files as the fake device reply.
+    1. Tell them exactly how to get it and ask them to paste it. For example: run `show snmp-server` on a switch, run `curl -s <url>` against an API, run `df -h`, or copy a few lines from the log file.
+    2. Before saving, remove secrets: passwords, API keys, tokens, cookies, SNMP community strings and SNMPv3 auth/priv phrases, private keys. Replace them with `<REDACTED>`. Tell the user what you removed.
+    3. Save each output as a file under `tests/samples/`, named by source and what it is (for example `tests/samples/5400R_show_snmp-server.txt` or `tests/samples/github_api_list_repos.json`).
+    4. The tests read these files as the fake reply.
 
 Use the **tdd** or **test-driven-development** skill if installed.
 
@@ -132,18 +134,18 @@ If the user disagrees with a finding, write down their reason. Re-run the review
 
 ## Step 6: Bugs from real runs (optional)
 
-Ask: "Have you run it on a real device yet? Any bugs, errors or odd output? Paste the error log or device output here, or say 'none' to finish."
+Ask: "Have you run it for real yet? Any bugs, errors or odd output? Paste the error log or the output here, or say 'none' to finish."
 
 - If none: go to Finish.
 - If they paste something, for each bug:
     1. Explain in plain words what went wrong.
     2. If the bug shows a case the spec missed, update `SPEC.md` first and commit as "Update spec: <case>".
-    3. Remove secrets from the pasted output (same rules as Step 2), then save it under `tests/samples/` with a clear name (for example `5400R_new_firmware_blank_line.txt`).
+    3. Remove secrets from the pasted output (same rules as Step 2), then save it under `tests/samples/` with a clear name (for example `5400R_new_firmware_blank_line.txt` or `api_empty_list_response.json`).
     4. Write a new test that uses this output and reproduces the bug. Run it and show it fails (red). Explain that this proves the bug is caught.
     5. Fix the code. Do NOT change the new test to make it pass. Run all tests: all must pass (green).
     6. Commit the test and the fix: "Add test for <bug>" then "Fix: <bug>".
     7. Ask again if there are more bugs.
-- If the pasted log is not enough to reproduce the bug, ask for more detail and say exactly what to run (for example `ansible-playbook -vvv`, or turn on Netmiko's `session_log`).
+- If the pasted log is not enough to reproduce the bug, ask for more detail and say exactly what to run (for example `ansible-playbook -vvv`, Netmiko's `session_log`, `curl -v` for an API, or running the script with logging set to DEBUG).
 
 ## Finish
 
