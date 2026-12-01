@@ -124,4 +124,3 @@ If the user disagrees with a finding, write down their reason. Re-run the review
 Give a short wrap-up:
 - What was built, in one sentence.
 - The commit list.
-- One sentence the user could use to explain this process in a job interview.

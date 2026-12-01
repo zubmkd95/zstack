@@ -7,7 +7,7 @@ My Claude skills
 | Skill | What it does |
 | --- | --- |
 | [spec-test-review](skills/spec-test-review/SKILL.md) | Walks you through new code one step at a time: spec → grill the spec → tests first → code → commit → code review. |
-| [spec-test-review-debug](skills/spec-test-review-debug/SKILL.md) | Same workflow, plus optional real device output for the tests and a final debug step that turns real bugs into tests. Made for networking scripts. |
+| [spec-test-review-debug](skills/spec-test-review-debug/SKILL.md) | Same workflow, plus optional real output (from devices, APIs, commands or logs) for the tests and a final debug step that turns real bugs into tests. |
 
 ## spec-test-review
 
@@ -24,10 +24,10 @@ It uses other skills when they're installed (grill-me, tdd, code-review) and has
 
 ## spec-test-review-debug
 
-Everything in spec-test-review, with two additions for scripts that talk to real network devices:
+Everything in spec-test-review, with two additions for scripts that talk to the outside world (network devices, APIs, commands, log files):
 
-- **Real device output (optional)**: before writing tests, paste real output from a switch (for example `show snmp-server`). Secrets are removed and it's saved under `tests/samples/`, so the tests check against what devices really print. Skip it and the skill writes sample output itself, like spec-test-review.
-- **Debug step at the end (optional)**: paste error logs or device output from a real run. Each bug becomes a failing test first ("red"), then gets fixed ("green"), then committed. Every bug becomes a test, so it can only happen once.
+- **Real output (optional)**: before writing tests, paste real output, for example a switch's `show snmp-server`, a JSON response from an API, or a few log lines. Secrets are removed and it's saved under `tests/samples/`, so the tests check against what real systems actually send back. Skip it and the skill writes sample output itself, like spec-test-review.
+- **Debug step at the end (optional)**: paste error logs or output from a real run. Each bug becomes a failing test first ("red"), then gets fixed ("green"), then committed. Every bug becomes a test, so it can only happen once.
 
 ## Install (Claude Code)
 
