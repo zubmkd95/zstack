@@ -153,4 +153,3 @@ Give a short wrap-up:
 - What was built, in one sentence.
 - The commit list.
 - Any bugs found in real runs, and the tests added for them.
-- One sentence the user could use to explain this process in a job interview.
