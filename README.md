@@ -7,6 +7,7 @@ My Claude skills for writing code in a careful, checkable way.
 | Skill | What it does |
 | --- | --- |
 | [spec-test-review](skills/spec-test-review/SKILL.md) | Walks you through new code one step at a time: spec → grill the spec → tests first → code → commit → code review. |
+| [spec-test-review-debug](skills/spec-test-review-debug/SKILL.md) | Same workflow, plus optional real device output for the tests and a final debug step that turns real bugs into tests. Made for networking scripts. |
 
 ## spec-test-review
 
@@ -21,17 +22,26 @@ The idea: don't just write a script, prove it does what it should and nothing mo
 
 It uses other skills when they're installed (grill-me, tdd, code-review) and has a built-in fallback for each step when they aren't.
 
+## spec-test-review-debug
+
+Everything in spec-test-review, with two additions for scripts that talk to real network devices:
+
+- **Real device output (optional)**: before writing tests, paste real output from a switch (for example `show snmp-server`). Secrets are removed and it's saved under `tests/samples/`, so the tests check against what devices really print. Skip it and the skill writes sample output itself, like spec-test-review.
+- **Debug step at the end (optional)**: paste error logs or device output from a real run. Each bug becomes a failing test first ("red"), then gets fixed ("green"), then committed. Every bug becomes a test, so it can only happen once.
+
 ## Install (Claude Code)
 
-Copy the skill folder into your Claude Code skills folder:
+Copy the skill folder(s) into your Claude Code skills folder:
 
 ```bash
 mkdir -p ~/.claude/skills
 cp -r skills/spec-test-review ~/.claude/skills/
+cp -r skills/spec-test-review-debug ~/.claude/skills/
 ```
 
 Then in Claude Code, type:
 
 ```text
 /spec-test-review
+/spec-test-review-debug
 ```
