@@ -34,6 +34,15 @@ Walk the user through building new code with this workflow, ONE step at a time. 
 - Secrets come from environment variables, never hard-coded, never printed.
 - Keep TLS certificate checking on. Add timeouts to network calls.
 
+## Keeping secrets away from Claude (always follow)
+
+Anything Claude sees goes into the conversation. Claude only needs the NAMES of secrets, never the values.
+
+- Never ask the user for a password, key or token in chat. If they paste one anyway, tell them it is now in the conversation and they should change (rotate) it.
+- Never read `.env` or any secrets file, and never run commands that print secrets (`cat .env`, `env`, `printenv`, `echo $SECRET`).
+- The user fills in `.env` themselves, in their own editor.
+- When running the script, only show its normal output. If output would show a secret, stop and fix the code so it doesn't.
+
 ## Step 0: Setup
 
 1. Ask the user what they want to build, in one or two sentences.
@@ -43,6 +52,12 @@ Walk the user through building new code with this workflow, ONE step at a time. 
     - Check `git status` is clean before starting. If not, ask the user to commit or stash first.
     - Find the real main branch name (`main` or `master`) and use it everywhere.
 3. Make sure there is a `.gitignore` (include `.env`, `.venv/`, `__pycache__/` for Python).
+    - Create `.claude/settings.json` (or add to it if it exists, keeping any rules already there) so Claude Code can't open secret files:
+      ```json
+      { "permissions": { "deny": ["Read(./.env)", "Read(**/.env)"] } }
+      ```
+      Tell the user this blocks Claude's file reading, but not shell commands, which is why the secrets rules above still apply.
+    - If the script will need secrets: create `.env.example` with the variable names and empty values, and commit it. Tell the user to copy it to `.env` and fill in the real values in their own editor, not in the chat. Suggest lab or read-only credentials while building and testing.
 4. Make sure there is at least one commit on `main` as the starting point. If not, commit the `.gitignore` as "Starting point".
 5. Create a work branch: `git switch -c <short-name>`.
 6. Record the starting point (the branch `main`, or the commit hash) and tell the user: "The review at the end will check everything after this point."
@@ -85,10 +100,11 @@ Before writing tests, ask the user: "Do you want to use real output for the test
 
 - If they skip: carry on as below. Write the fake replies yourself, and add a comment in the test file saying they are made-up samples, not real output.
 - If yes:
-    1. Tell them exactly how to get it and ask them to paste it. For example: run `show snmp-server` on a switch, run `curl -s <url>` against an API, run `df -h`, or copy a few lines from the log file.
-    2. Before saving, remove secrets: passwords, API keys, tokens, cookies, SNMP community strings and SNMPv3 auth/priv phrases, private keys. Replace them with `<REDACTED>`. Tell the user what you removed.
-    3. Save each output as a file under `tests/samples/`, named by source and what it is (for example `tests/samples/5400R_show_snmp-server.txt` or `tests/samples/github_api_list_repos.json`).
-    4. The tests read these files as the fake reply.
+    1. Tell them exactly how to get it. For example: run `show snmp-server` on a switch, run `curl -s <url>` against an API, run `df -h`, or copy a few lines from the log file.
+    2. Ask them to replace secrets with `<REDACTED>` themselves BEFORE pasting (passwords, API keys, tokens, cookies, SNMP community strings, SNMPv3 auth/priv phrases, private keys), because anything pasted is already seen by Claude. Then ask them to paste it.
+    3. Before saving, check again for secrets and replace any you find with `<REDACTED>`. If you find one, tell the user it was in the chat and they should change (rotate) it.
+    4. Save each output as a file under `tests/samples/`, named by source and what it is (for example `tests/samples/5400R_show_snmp-server.txt` or `tests/samples/github_api_list_repos.json`).
+    5. The tests read these files as the fake reply.
 
 Use the **tdd** or **test-driven-development** skill if installed.
 
@@ -134,7 +150,7 @@ If the user disagrees with a finding, write down their reason. Re-run the review
 
 ## Step 6: Bugs from real runs (optional)
 
-Ask: "Have you run it for real yet? Any bugs, errors or odd output? Paste the error log or the output here, or say 'none' to finish."
+Ask: "Have you run it for real yet? Any bugs, errors or odd output? Paste the error log or the output here, or say 'none' to finish. Before pasting, replace any passwords, keys, tokens or community strings with `<REDACTED>`."
 
 - If none: go to Finish.
 - If they paste something, for each bug:

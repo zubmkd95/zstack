@@ -28,6 +28,7 @@ Everything in spec-test-review, with two additions for scripts that talk to the 
 
 - **Real output (optional)**: before writing tests, paste real output, for example a switch's `show snmp-server`, a JSON response from an API, or a few log lines. Secrets are removed and it's saved under `tests/samples/`, so the tests check against what real systems actually send back. Skip it and the skill writes sample output itself, like spec-test-review.
 - **Debug step at the end (optional)**: paste error logs or output from a real run. Each bug becomes a failing test first ("red"), then gets fixed ("green"), then committed. Every bug becomes a test, so it can only happen once.
+- **Secrets stay away from Claude**: Claude only uses secret names, never values. It sets up `.env.example`, blocks itself from reading `.env`, and asks you to redact secrets before pasting any output.
 
 ## Install (Claude Code)
 
